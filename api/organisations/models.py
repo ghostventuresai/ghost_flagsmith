@@ -196,12 +196,17 @@ class Organisation(LifecycleModelMixin, SoftDeleteExportableModel):  # type: ign
             .order_by("date_joined")
             .first()
         )
+        if not remaining_seat_holder:
+            remaining_seat_holder = (
+                UserOrganisation.objects.filter(organisation=self)
+                .order_by("date_joined")
+                .first()
+            )
 
-        UserOrganisation.objects.filter(
-            organisation=self,
-        ).exclude(
-            id=remaining_seat_holder.id  # type: ignore[union-attr]
-        ).delete()
+        user_organisations = UserOrganisation.objects.filter(organisation=self)
+        if remaining_seat_holder:
+            user_organisations = user_organisations.exclude(id=remaining_seat_holder.id)
+        user_organisations.delete()
 
 
 class UserOrganisation(LifecycleModelMixin, models.Model):  # type: ignore[misc]
